@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/form.css" />
+    <title>How to Embed PDF File in Library</title>
+    <style>
+        #pdf-embed-library {
+            display: none;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 5px;
+        }
+
+        #pdfCanvas {
+            display: block;
+            margin: 20px auto;
+            border: 1px solid #ddd;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+        }
+
+        input[type="file"] {
+            margin-bottom: 20px;
+        }
+
+        #errorMessage {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="phppot-container">
+        <h1>How to Embed PDF File in Library</h1>
+        <div class="error" id="errorMessage">Invalid PDF file. Please select a valid PDF file.</div>
+        <input type="file" class="row" id="pdfInput" accept=".pdf">
+        <div id="pdf-embed-library">
+            <h2 id="pdf-filename">PDF File: <span id="filename"></span></h2>
+            <canvas id="pdfCanvas"></canvas>
+        </div>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.9.359/pdf.min.js"></script>
+
+    <script>
+        function handleFileSelect(event) {
+            var input = event.target;
+            var file = input.files[0];
+            var errorMessage = document.getElementById('errorMessage');
+
+            if (file && file.type === 'application/pdf') {
+                var pdfUrl = URL.createObjectURL(file);
+                document.getElementById("filename").textContent = file.name;
+
+                errorMessage.style.display = 'none';
+                renderPDF(pdfUrl);
+            } else {
+                errorMessage.style.display = 'block';
+                document.getElementById("pdf-embed-library").style.display = "none";
+            }
+        }
+
+        function renderPDF(pdfUrl) {
+            var loadingTask = pdfjsLib.getDocument(pdfUrl);
+
+            loadingTask.promise.then(
+                function (pdf) {
+                    pdf.getPage(1).then(function (page) {
+                        var scale = 1;
+                        var viewport = page.getViewport({ scale: scale });
+
+                        var canvas = document.getElementById("pdfCanvas");
+                        var context = canvas.getContext("2d");
+                        canvas.height = viewport.height;
+                        canvas.width = viewport.width;
+
+                        var renderContext = {
+                            canvasContext: context,
+                            viewport: viewport
+                        };
+
+                        if (typeof page.render === 'function') {
+                            page.render(renderContext);
+                        } else {
+                            page.render(renderContext);
+                            console.log("Page rendered!");
+                        }
+                        document.getElementById("pdf-embed-library").style.display = "block";
+                    });
+                },
+                function (reason) {
+                    console.error(reason);
+                }
+            );
+        }
+
+        document.getElementById('pdfInput').addEventListener('change', handleFileSelect);
+    </script>
+</body>
+
+</html>

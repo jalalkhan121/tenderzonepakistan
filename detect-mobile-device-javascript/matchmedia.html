@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>How to Detect Mobile Device using JavaScript</title>
+</head>
+<body>
+    <h1>How to Detect Mobile Device using JavaScript</h1>
+    <p>Using JavaScript's window.matchMedia() and CSS media queries.</p>
+    <p>This method is more reliable than depending on the
+        navigator.userAgent property.</p>
+    <script>
+		function isMobileDevice() {
+			return window
+					.matchMedia("only screen and (max-width: 760px)").matches;
+		}
+		if (isMobileDevice()) {
+			document.write("<b>Detected device is a mobile.</b>");
+		} else {
+			document
+					.write("<b>Detected device is not a mobile.</b>");
+		}
+	</script>
+</body>
+</html>
